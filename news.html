@@ -1,0 +1,25 @@
+<!doctype html><html lang="ne"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>समाचार | Dipak Dangi</title>
+<style>*{box-sizing:border-box}body{margin:auto;width:min(92%,880px);font:17px/1.8 system-ui;background:#071120;color:#eff6ff}header{display:flex;justify-content:space-between;padding:24px 0;border-bottom:1px solid #29425d}a,small,summary{color:#50e2ef;text-decoration:none}h1{font-size:clamp(38px,7vw,68px);margin:24px 0 0}article{background:#0e2036;padding:clamp(16px,4vw,36px);border-radius:18px;margin:22px 0;overflow-wrap:anywhere}h2{margin:10px 0;line-height:1.45}img{width:100%;max-height:520px;object-fit:contain;border-radius:10px}p{white-space:pre-wrap;color:#cfdaea}summary{cursor:pointer}button{background:#11233b;border:1px solid #28536a;color:white;border-radius:24px;padding:8px 18px;margin:6px 4px 6px 0;font:inherit;cursor:pointer}button.active{background:#50e2ef;color:#071120}</style>
+<header><b>Dipak Dangi</b><a href="index.html">← Home</a></header><h1>समाचार</h1><small>NEPAL　/　JAPAN　 ·　 NEWS</small><nav></nav><main></main>
+<script type="module">
+import {connect} from './db.js';
+const m=document.querySelector('main');
+m.textContent='समाचार लोड हुँदैछ…';
+function put(root,tag,text){let e=document.createElement(tag);e.textContent=text;root.append(e);return e}
+try{
+ const posts=await (await connect()).list();
+ function show(c){
+ m.replaceChildren();document.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.textContent===c));
+ for(let x of posts.filter(p=>c==='सबै'||p.cat===c)){
+ let a=put(m,'article','');put(a,'small',x.cat+' · '+x.date+' · Dipak Dangi');put(a,'h2',x.title);
+ if(x.img&&/^data:image\/jpeg;base64,/.test(x.img)){let i=put(a,'img','');i.loading='lazy';i.src=x.img;i.alt=x.title}
+ let p=put(a,'p',x.body);
+ if(x.body.length>320){let b=put(a,'button','पूरा पढ्नुहोस्');p.textContent=x.body.slice(0,320)+'…';b.onclick=()=>{let open=p.textContent===x.body;p.textContent=open?x.body.slice(0,320)+'…':x.body;b.textContent=open?'पूरा पढ्नुहोस्':'छोटकरीमा'}}
+ if(/^https?:\/\//.test(x.url)){let l=put(a,'a','स्रोत ↗');l.href=x.url;l.target='_blank';l.rel='noopener noreferrer'}
+ }
+ if(!m.children.length)put(m,'article','यस विभागमा समाचार छैन।')
+ }
+ for(let c of ['सबै','नेपाल','जापान','अन्तर्राष्ट्रिय','अन्य'])put(document.querySelector('nav'),'button',c).onclick=()=>show(c);
+ show('सबै')
+}catch(e){m.textContent=e.message.includes('setup')?e.message:'समाचार लोड भएन। फेरि प्रयास गर्नुहोस्।'}
+</script></html>
